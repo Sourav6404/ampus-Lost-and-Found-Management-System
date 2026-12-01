@@ -1,0 +1,142 @@
+@model List<CampusLostFound.Application.DTOs.PublicItemDto>
+@{
+    ViewData["Title"] = "My Reports Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold mb-1" style="color: var(--primary-navy);">
+            <i class="bi bi-person-badge-fill me-2 text-primary"></i> My Reports Dashboard
+        </h2>
+        <p class="text-muted small mb-0">Track your reported lost &amp; found items and review live match statuses.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="ReportLost" class="btn btn-primary-custom btn-sm px-3">
+            <i class="bi bi-plus-circle me-1"></i> Report Lost Item
+        </a>
+        <a asp-action="ReportFound" class="btn btn-secondary-custom btn-sm px-3">
+            <i class="bi bi-box-arrow-in-down me-1"></i> Report Found Item
+        </a>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-white p-3 text-center">
+            <h6 class="text-muted small text-uppercase mb-1">Total Reports</h6>
+            <h2 class="fw-bold text-dark mb-0">@Model.Count</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-white p-3 text-center">
+            <h6 class="text-muted small text-uppercase mb-1">Lost Items</h6>
+            <h2 class="fw-bold text-danger mb-0">@Model.Count(m => m.ReportType == ReportType.Lost)</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-white p-3 text-center">
+            <h6 class="text-muted small text-uppercase mb-1">Found Items</h6>
+            <h2 class="fw-bold text-success mb-0">@Model.Count(m => m.ReportType == ReportType.Found)</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 bg-white p-3 text-center">
+            <h6 class="text-muted small text-uppercase mb-1">Under Match Review</h6>
+            <h2 class="fw-bold text-warning mb-0">@Model.Count(m => m.Status == ItemStatus.PotentialMatchFound || m.Status == ItemStatus.AdminApprovedForExchange)</h2>
+        </div>
+    </div>
+</div>
+
+<!-- Reports Table -->
+<div class="card shadow-sm border-0 bg-white">
+    <div class="card-header bg-white py-3 border-bottom">
+        <h5 class="fw-bold mb-0 text-navy" style="color: var(--primary-navy);">My Submitted Reports</h5>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="p-5 text-center text-muted">
+                <i class="bi bi-inbox fs-1"></i>
+                <p class="mt-2 mb-0">You have not submitted any lost or found reports yet.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Reference</th>
+                            <th>Type</th>
+                            <th>Title &amp; Category</th>
+                            <th>Location</th>
+                            <th>Date Reported</th>
+                            <th>Status</th>
+                            <th>Public Visibility</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge bg-light text-dark border">@item.ReportReference</span>
+                                </td>
+                                <td>
+                                    <span class="@(item.ReportType == ReportType.Lost ? "badge-lost" : "badge-found")">
+                                        @item.ReportType
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">@item.Title</div>
+                                    <small class="text-muted">@item.Category</small>
+                                </td>
+                                <td><small class="text-secondary">@item.Location</small></td>
+                                <td><small class="text-muted">@item.ApproximateDate.ToLocalTime().ToString("dd MMM yyyy")</small></td>
+                                <td>
+                                    @if (item.Status == ItemStatus.PotentialMatchFound)
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-stars"></i> Match in Review
+                                        </span>
+                                    }
+                                    else if (item.Status == ItemStatus.AdminApprovedForExchange)
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle-fill"></i> Approved for Exchange
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-primary">Active</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.HideIdentity)
+                                    {
+                                        <span class="badge bg-light text-muted border">
+                                            <i class="bi bi-eye-slash"></i> Anonymous
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-success border">
+                                            <i class="bi bi-eye"></i> Public
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

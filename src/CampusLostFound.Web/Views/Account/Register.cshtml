@@ -1,0 +1,131 @@
+@model CampusLostFound.Application.DTOs.RegisterStudentDto
+@{
+    ViewData["Title"] = "Student / Staff Registration";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="row g-4 align-items-stretch">
+            <!-- Left Card: Registration Form -->
+            <div class="col-lg-7">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-header bg-white py-3 border-bottom">
+                        <h4 class="fw-bold mb-1" style="color: var(--primary-navy);">Create Student / Staff Account</h4>
+                        <small class="text-muted">Register with your official Lovely Professional University credentials</small>
+                    </div>
+                    <div class="card-body p-4">
+                        <form asp-action="Register" method="post">
+                            @Html.AntiForgeryToken()
+                            <div asp-validation-summary="All" class="alert alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+                            <!-- 8-Digit College Student ID -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">
+                                    College / Student ID (Strict 8 Digits) <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-card-heading"></i></span>
+                                    <input asp-for="StudentId" class="form-control" placeholder="e.g. 12345678 or 12308463" maxlength="8" pattern="\d{8}" title="Must be exactly 8 digits with no alphabets" required />
+                                </div>
+                                <small class="text-muted">Must be strictly 8 numeric digits. No alphabets or special characters.</small>
+                            </div>
+
+                            <!-- Full Name -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">
+                                    Full Name <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                                    <input asp-for="FullName" class="form-control" placeholder="As per official college admission records" required />
+                                </div>
+                            </div>
+
+                            <!-- Father's Name -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">
+                                    Father's Name <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-person-badge"></i></span>
+                                    <input asp-for="FatherName" class="form-control" placeholder="As registered in university database" required />
+                                </div>
+                            </div>
+
+                            <!-- Mobile Phone -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">
+                                    Mobile Phone Number <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-telephone"></i></span>
+                                    <input asp-for="PhoneNumber" class="form-control" placeholder="e.g. 9876543210" required />
+                                </div>
+                            </div>
+
+                            <!-- University Email -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-secondary">
+                                    University Email <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                                    <input asp-for="Email" type="email" class="form-control" placeholder="e.g. student.12308463@lpu.in" required />
+                                </div>
+                            </div>
+
+                            <!-- Passwords -->
+                            <div class="row g-2 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary">Password <span class="text-danger">*</span></label>
+                                    <input asp-for="Password" type="password" class="form-control" placeholder="Minimum 6 characters" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary">Confirm Password <span class="text-danger">*</span></label>
+                                    <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Re-type password" required />
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-accent-custom w-100 py-2 fw-bold">
+                                <i class="bi bi-shield-check me-1"></i> Verify with College DB &amp; Register
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Info Card: College DB Rules & Sample IDs -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm border-0 p-4 h-100" style="background: linear-gradient(135deg, #F0F6FC 0%, #E2EEFA 100%);">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="badge bg-primary p-2"><i class="bi bi-database-check fs-5"></i></span>
+                        <h5 class="fw-bold mb-0 text-navy" style="color: var(--primary-navy);">Mandatory Verification Rules</h5>
+                    </div>
+                    <p class="small text-secondary mb-3">
+                        To prevent fraudulent claims and ensure campus accountability, all accounts are verified against the Lovely Professional University student registry:
+                    </p>
+                    <ul class="small text-secondary mb-4 ps-3">
+                        <li class="mb-2"><strong>Strict 8-Digit ID:</strong> Must consist purely of 8 numbers with 0 alphabets.</li>
+                        <li class="mb-2"><strong>Three-Factor Match:</strong> Student ID, Full Name, Father's Name, and Phone must strictly correspond to the institution's official database record.</li>
+                        <li class="mb-2"><strong>One Registration per ID:</strong> Duplicate registrations for the same student number are blocked.</li>
+                    </ul>
+
+                    <div class="alert alert-info border-0 shadow-sm mt-auto">
+                        <h6 class="fw-bold mb-1"><i class="bi bi-shield-check me-1"></i> Institutional Verification</h6>
+                        <p class="small mb-2">Registration data is cross-checked against Lovely Professional University student administration records in real time.</p>
+                        <div class="p-2 bg-white rounded border small font-monospace text-secondary">
+                            <strong>Demo ID:</strong> 34567890<br />
+                            <strong>Name:</strong> Vikramaditya Singh<br />
+                            <strong>Father:</strong> Devendra Singh<br />
+                            <strong>Phone:</strong> 9834567890
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-3 small text-muted">
+                        Already have an account? <a asp-action="Login" class="fw-bold text-primary">Sign in here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

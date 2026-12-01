@@ -1,0 +1,73 @@
+@model CampusLostFound.Application.DTOs.LoginDto
+@{
+    ViewData["Title"] = "Account Login";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom text-center">
+                <span class="brand-badge fs-5 mb-2 d-inline-block">LF</span>
+                <h4 class="fw-bold mb-1" style="color: var(--primary-navy);">Account Login</h4>
+                <small class="text-muted">Access your campus reports, claims &amp; match notifications</small>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="alert alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+                    <!-- Student ID or Email -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary">
+                            8-Digit Student ID or University Email
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                            <input asp-for="StudentIdOrEmail" class="form-control" placeholder="e.g. 12308463 or admin@lpu.in" required autofocus />
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Password" type="password" class="form-control" placeholder="••••••••••••" required />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4 small">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" asp-for="RememberMe" id="rememberMe">
+                            <label class="form-check-label text-muted" for="rememberMe">
+                                Remember session
+                            </label>
+                        </div>
+                        <span class="text-muted">Default pwd: <code class="text-primary">Student@12345</code></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2 fw-bold">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal
+                    </button>
+                </form>
+
+                <hr class="my-4">
+
+                <!-- Quick Test Login Credentials for Testing -->
+                <div class="p-3 bg-light rounded border text-start">
+                    <h6 class="fw-bold text-navy small mb-2"><i class="bi bi-lightning-charge-fill text-warning"></i> Quick Demo Accounts</h6>
+                    <div class="d-flex flex-column gap-1 small text-secondary">
+                        <div><strong>Demo Student (Sourav):</strong> ID: <code>12308463</code> | Pwd: <code>Student@12345</code></div>
+                        <div><strong>Demo Student 2 (Rahul):</strong> ID: <code>12345678</code> | Pwd: <code>Student@12345</code></div>
+                        <div><strong>Campus Admin:</strong> Email: <code>admin@lpu.in</code> | Pwd: <code>Admin@12345</code></div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-3 small text-muted">
+                    Don't have an account? <a asp-action="Register" class="fw-bold text-primary">Register with College ID</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

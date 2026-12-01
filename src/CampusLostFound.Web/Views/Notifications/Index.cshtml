@@ -1,0 +1,54 @@
+@model List<CampusLostFound.Domain.Entities.Notification>
+@{
+    ViewData["Title"] = "My Notifications";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1" style="color: var(--primary-navy);">
+                    <i class="bi bi-bell-fill text-primary me-2"></i> Notifications &amp; Alerts
+                </h3>
+                <p class="text-muted small mb-0">Match alerts, administrative approvals, and exchange coordination instructions</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 bg-white">
+            <div class="card-body p-0">
+                @if (!Model.Any())
+                {
+                    <div class="p-5 text-center text-muted">
+                        <i class="bi bi-bell-slash fs-1"></i>
+                        <p class="mt-2 mb-0">You have no notifications at this time.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var n in Model)
+                        {
+                            <div class="list-group-item p-3 @(n.IsRead ? "" : "bg-light")">
+                                <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                                    <h6 class="mb-0 fw-bold text-dark">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i> @n.Title
+                                    </h6>
+                                    <small class="text-muted">@n.CreatedAtUtc.ToLocalTime().ToString("g")</small>
+                                </div>
+                                <p class="mb-2 text-secondary small">
+                                    @n.Message
+                                </p>
+                                @if (n.RelatedItemId.HasValue)
+                                {
+                                    <a asp-controller="Items" asp-action="Details" asp-route-id="@n.RelatedItemId.Value" class="btn btn-sm btn-outline-primary">
+                                        View Item Details <i class="bi bi-arrow-right"></i>
+                                    </a>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

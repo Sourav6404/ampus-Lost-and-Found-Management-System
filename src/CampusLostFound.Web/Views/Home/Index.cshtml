@@ -1,0 +1,172 @@
+@model List<CampusLostFound.Application.DTOs.PublicItemDto>
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Hero Section -->
+<div class="hero-box shadow-sm">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <h1 class="hero-title mb-2">Campus Lost &amp; Found Management System</h1>
+            <p class="hero-subtitle mb-3">
+                Centralized, secure recovery platform for students &amp; staff at Lovely Professional University.
+            </p>
+
+            <!-- Search Form -->
+            <form asp-controller="Items" asp-action="Index" method="get" class="mb-3 hero-search-group">
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-white border-end-0 text-muted">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="query" class="form-control hero-search-input border-start-0" placeholder="Search for lost laptops, wallets, ID cards, keys, calculators, bags..." />
+                    <button class="hero-search-btn" type="submit">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+
+            <!-- Action Buttons -->
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Items" asp-action="ReportLost" class="btn btn-primary-custom hero-action-btn">
+                    <i class="bi bi-plus-circle"></i> Report Lost Item
+                </a>
+                <a asp-controller="Items" asp-action="ReportFound" class="btn btn-secondary-custom hero-action-btn">
+                    <i class="bi bi-box-arrow-in-down"></i> Report Found Item
+                </a>
+                <a asp-controller="Items" asp-action="Index" class="btn btn-outline-secondary bg-white hero-action-btn">
+                    <i class="bi bi-grid-3x3-gap"></i> Browse All Items
+                </a>
+            </div>
+        </div>
+
+        <!-- Right Side: Workflow Feature Box -->
+        <div class="col-lg-5">
+            <div class="p-3 bg-white rounded-3 shadow-sm border">
+                <div class="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom">
+                    <span class="badge bg-success p-2"><i class="bi bi-shield-check fs-5"></i></span>
+                    <div>
+                        <h6 class="mb-0 fw-bold" style="color: var(--primary-navy);">Verified Recovery Workflow</h6>
+                        <small class="text-muted">Safe, authenticated &amp; privacy-first</small>
+                    </div>
+                </div>
+                <ul class="list-unstyled mb-0 small text-secondary">
+                    <li class="mb-2 d-flex align-items-start">
+                        <i class="bi bi-check2-circle text-success me-2 mt-1"></i>
+                        <span><strong>Strict 8-Digit College ID:</strong> Verified with university database.</span>
+                    </li>
+                    <li class="mb-2 d-flex align-items-start">
+                        <i class="bi bi-check2-circle text-success me-2 mt-1"></i>
+                        <span><strong>Privacy Protected:</strong> Public sees minimal info; secret facts encrypted.</span>
+                    </li>
+                    <li class="mb-2 d-flex align-items-start">
+                        <i class="bi bi-check2-circle text-success me-2 mt-1"></i>
+                        <span><strong>Admin Cross-Check:</strong> Automated match alert &amp; approval desk.</span>
+                    </li>
+                    <li class="d-flex align-items-start">
+                        <i class="bi bi-check2-circle text-success me-2 mt-1"></i>
+                        <span><strong>Mutual Notification:</strong> Finder &amp; loser notified to coordinate exchange.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Items Section Header -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="fw-bold mb-0" style="color: var(--primary-navy);">Recent Campus Lost &amp; Found Activity</h4>
+        <small class="text-muted">Verified records managed through authorized campus security checkpoints</small>
+    </div>
+    <a asp-controller="Items" asp-action="Index" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
+        <span>View All Records</span> <i class="bi bi-arrow-right"></i>
+    </a>
+</div>
+
+<!-- Recent Items Grid -->
+<div class="row g-3">
+    @if (Model == null || !Model.Any())
+    {
+        <div class="col-12 text-center py-5 bg-white rounded border">
+            <div class="text-muted mb-2"><i class="bi bi-inbox fs-2"></i></div>
+            <h6>No items reported recently</h6>
+            <p class="text-muted small mb-0">Be the first to report a lost or found item on campus.</p>
+        </div>
+    }
+    else
+    {
+        @foreach (var item in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card item-card h-100">
+                    <!-- Photo & Badges Flex Header (No collisions) -->
+                    <div class="card-img-header">
+                        <div class="d-flex align-items-center gap-1 flex-wrap">
+                            <span class="@(item.ReportType == ReportType.Lost ? "badge-lost" : "badge-found")">
+                                @(item.ReportType == ReportType.Lost ? "LOST" : "FOUND")
+                            </span>
+
+                            @if (item.Status == ItemStatus.PotentialMatchFound)
+                            {
+                                <span class="badge-matched">
+                                    <i class="bi bi-stars"></i> Match in Review
+                                </span>
+                            }
+                            else if (item.Status == ItemStatus.AdminApprovedForExchange)
+                            {
+                                <span class="badge-approved">
+                                    <i class="bi bi-check2-circle"></i> Approved for Exchange
+                                </span>
+                            }
+                        </div>
+
+                        <div class="text-muted small fw-semibold d-inline-flex align-items-center gap-1">
+                            <i class="bi bi-camera"></i> <span class="d-none d-sm-inline">Verified</span>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="card-body p-3 d-flex flex-column">
+                        <h6 class="card-title fw-bold text-dark mb-1" style="font-size: 0.95rem;">@item.Title</h6>
+                        <div class="small text-muted mb-2" style="font-size: 0.8rem;">
+                            <span>Category: @item.Category</span> &bull;
+                            <span class="text-secondary fw-semibold">Ref: @item.ReportReference</span>
+                        </div>
+
+                        <p class="card-text small text-secondary flex-grow-1 mb-3" style="font-size: 0.84rem; line-height: 1.4;">
+                            @item.PublicDescription
+                        </p>
+
+                        <div class="small text-muted mb-1" style="font-size: 0.8rem;">
+                            <i class="bi bi-geo-alt text-danger me-1"></i> <strong>Location:</strong> @item.Location
+                        </div>
+                        <div class="small text-muted mb-1" style="font-size: 0.8rem;">
+                            <i class="bi bi-clock text-primary me-1"></i> <strong>Reported:</strong> @item.ApproximateDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                        </div>
+                        <div class="small text-muted mb-3" style="font-size: 0.8rem;">
+                            <i class="bi bi-person me-1"></i> <strong>Reporter:</strong> 
+                            <span class="@(item.HideIdentity ? "fst-italic text-secondary" : "fw-semibold text-dark")">
+                                @item.ReporterDisplayName
+                            </span>
+                        </div>
+
+                        <div class="mt-auto pt-2">
+                            @if (item.ReportType == ReportType.Lost)
+                            {
+                                <a asp-controller="Items" asp-action="Details" asp-route-id="@item.Id" class="btn btn-success w-100 fw-bold py-2 shadow-sm d-inline-flex align-items-center justify-content-center gap-2" title="Review public details and submit found verification">
+                                    <i class="bi bi-box-seam-fill"></i> <span>Found It</span>
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Items" asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary-custom w-100 fw-bold py-2 shadow-sm d-inline-flex align-items-center justify-content-center gap-2" title="Review public details and claim your lost belonging">
+                                    <i class="bi bi-hand-index-thumb-fill"></i> <span>I Lost This</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

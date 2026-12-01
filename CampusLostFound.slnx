@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CampusLostFound.Application/CampusLostFound.Application.csproj" />
+    <Project Path="src/CampusLostFound.Domain/CampusLostFound.Domain.csproj" />
+    <Project Path="src/CampusLostFound.Infrastructure/CampusLostFound.Infrastructure.csproj" />
+    <Project Path="src/CampusLostFound.Web/CampusLostFound.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CampusLostFound.UnitTests/CampusLostFound.UnitTests.csproj" />
+  </Folder>
+</Solution>

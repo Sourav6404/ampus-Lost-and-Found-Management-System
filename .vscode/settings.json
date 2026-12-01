@@ -1,0 +1,16 @@
+{
+  "dotnet.defaultSolution": "CampusLostFound.sln",
+  "omnisharp.defaultLaunchSolution": "CampusLostFound.sln",
+  "omnisharp.enableRoslynAnalyzers": true,
+  "omnisharp.enableEditorConfigSupport": true,
+  "csharp.format.enable": true,
+  "files.exclude": {
+    "**/bin": false,
+    "**/obj": true
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "appsettings.json": "appsettings.*.json",
+    "*.cs": "$(capture).*.cs"
+  }
+}

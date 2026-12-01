@@ -1,0 +1,117 @@
+@model CampusLostFound.Application.DTOs.CreateItemDto
+@{
+    ViewData["Title"] = "Report Lost Item";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger p-2"><i class="bi bi-megaphone-fill fs-5"></i></span>
+                    <div>
+                        <h4 class="fw-bold mb-0" style="color: var(--primary-navy);">Report a Lost Belonging</h4>
+                        <small class="text-muted">Fill accurate details to allow our matching engine to cross-check found campus records</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="ReportLost" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row g-3">
+                        <!-- Item Title -->
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-secondary">Item Title <span class="text-danger">*</span></label>
+                            <input asp-for="Title" class="form-control" placeholder="e.g. HP Pavilion Gaming Laptop 15-inch (Black/Green)" required />
+                            <small class="text-muted">Short, descriptive title visible on the common campus board.</small>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Category <span class="text-danger">*</span></label>
+                            <select asp-for="Category" class="form-select" asp-items="Html.GetEnumSelectList<CampusLostFound.Domain.Enums.ItemCategory>()" required>
+                                <option value="">-- Select Category --</option>
+                            </select>
+                        </div>
+
+                        <!-- Brand -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Brand / Manufacturer</label>
+                            <input asp-for="Brand" class="form-control" placeholder="e.g. Hewlett Packard (HP), Dell, Titan, Apple" />
+                        </div>
+
+                        <!-- Colour -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Primary Colour</label>
+                            <input asp-for="Colour" class="form-control" placeholder="e.g. Black with green logo, Dark Brown" />
+                        </div>
+
+                        <!-- Date & Time -->
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-secondary">Approximate Lost Date &amp; Time <span class="text-danger">*</span></label>
+                            <input asp-for="ApproximateDate" type="datetime-local" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+                        </div>
+
+                        <!-- Last Seen Location -->
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-secondary">Last Seen Campus Location <span class="text-danger">*</span></label>
+                            <input asp-for="Location" class="form-control" placeholder="e.g. Block 38 -> Floor 3 -> Computer Lab 304" required />
+                        </div>
+
+                        <!-- Public Description -->
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-secondary">Public Item Description <span class="text-danger">*</span></label>
+                            <textarea asp-for="PublicDescription" rows="3" class="form-control" placeholder="General description visible to everyone on the public board (e.g. Has an Intel sticker and scratch on top corner)..." required></textarea>
+                            <small class="text-muted">Do NOT write secret passwords or private identification numbers here.</small>
+                        </div>
+
+                        <!-- Confidential Private Details -->
+                        <div class="col-12">
+                            <div class="p-3 bg-light rounded border border-warning">
+                                <label class="form-label fw-bold text-danger">
+                                    <i class="bi bi-shield-lock-fill"></i> Private Verification Secrets (Visible ONLY to Admin &amp; Security)
+                                </label>
+                                <textarea asp-for="PrivateDetails" rows="2" class="form-control" placeholder="Confidential details to prove ownership during admin review (e.g. Serial Number: 5CD12349XZ, sticker with initials SK on charger, secret wallpaper)..."></textarea>
+                                <small class="text-muted">These facts are NEVER shown publicly on the board. The admin cross-checks them with found items.</small>
+                            </div>
+                        </div>
+
+                        <!-- Photo Upload (OPTIONAL FOR LOST ITEMS) -->
+                        <div class="col-12">
+                            <label class="form-label fw-bold text-secondary">
+                                Item Photograph <span class="badge bg-secondary ms-2">OPTIONAL</span>
+                            </label>
+                            <input type="file" name="photo" class="form-control" accept="image/*" />
+                        </div>
+
+                        <!-- Identity Privacy Toggle -->
+                        <div class="col-12">
+                            <div class="form-check p-3 rounded bg-light border">
+                                <input class="form-check-input ms-0 me-2" type="checkbox" asp-for="HideIdentity" id="hideIdentityCheck">
+                                <label class="form-check-label fw-bold text-primary" for="hideIdentityCheck">
+                                    <i class="bi bi-eye-slash-fill me-1"></i> Hide my identity on public listings (Anonymous Mode)
+                                </label>
+                                <div class="small text-muted ms-4">
+                                    If checked, your name, student ID, and phone number will NOT appear on the public common board. Only verified administrators will have access to contact you.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="col-12 pt-3">
+                            <button type="submit" class="btn btn-primary-custom px-4 py-2 me-2">
+                                <i class="bi bi-check2-circle me-1"></i> Submit Lost Report
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2">
+                                Cancel
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,234 @@
+@model List<CampusLostFound.Domain.Entities.MatchRecord>
+@{
+    ViewData["Title"] = "Campus Administrator Dashboard";
+    var pendingAlerts = ViewBag.PendingAlerts as List<CampusLostFound.Application.DTOs.AdminMatchAlertDto> ?? new();
+    var pendingCount = ViewBag.PendingAlertsCount ?? 0;
+    var totalItems = ViewBag.TotalItems ?? 0;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2 class="fw-bold mb-1" style="color: var(--primary-navy);">
+            <i class="bi bi-shield-lock-fill me-2 text-danger"></i> Campus Administrator &amp; Security Desk
+        </h2>
+        <p class="text-muted small mb-0">
+            Automated AI Match Suggestion Review, Ownership Verification, and Exchange Dispatch Desk
+        </p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <a asp-action="CollegeDirectory" class="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1 shadow-sm bg-white">
+            <i class="bi bi-mortarboard-fill text-warning"></i>
+            <span>Student Registry (8-Digit IDs)</span>
+        </a>
+        <span class="badge bg-danger fs-6 px-3 py-2 d-flex align-items-center gap-2">
+            <i class="bi bi-bell-fill"></i> @pendingCount Pending Match Alert(s)
+        </span>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3 bg-white text-center">
+            <h6 class="text-muted small text-uppercase mb-1">Total Registered Items</h6>
+            <h2 class="fw-bold text-navy mb-0" style="color: var(--primary-navy);">@totalItems</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3 bg-white text-center">
+            <h6 class="text-muted small text-uppercase mb-1">Pending Admin Cross-Checks</h6>
+            <h2 class="fw-bold text-danger mb-0">@pendingCount</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3 bg-white text-center">
+            <h6 class="text-muted small text-uppercase mb-1">Total Processed Matches</h6>
+            <h2 class="fw-bold text-success mb-0">@Model.Count(m => m.Status != CampusLostFound.Domain.Enums.MatchStatus.PendingAdminReview)</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3 bg-white text-center">
+            <h6 class="text-muted small text-uppercase mb-1">Enrolled College IDs</h6>
+            <h2 class="fw-bold text-primary mb-0">@(ViewBag.TotalStudents ?? 10)</h2>
+        </div>
+    </div>
+</div>
+
+<!-- CRITICAL: PENDING MATCH ALERTS & CROSS-CHECK APPROVAL MODAL / SECTION -->
+@if (pendingAlerts.Any())
+{
+    <div class="admin-alert-banner mb-5 shadow-sm">
+        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-danger fs-6 p-2"><i class="bi bi-exclamation-octagon-fill"></i></span>
+                <div>
+                    <h5 class="fw-bold text-dark mb-0">ACTION REQUIRED: Potential Lost &amp; Found Match Detected</h5>
+                    <small class="text-secondary">Cross-check the private verification details below and approve or reject</small>
+                </div>
+            </div>
+            <span class="badge bg-dark px-3 py-2">Score Threshold &gt; 50%</span>
+        </div>
+
+        @foreach (var alert in pendingAlerts)
+        {
+            <div class="card border-0 shadow-sm bg-white mb-4">
+                <div class="card-header bg-dark text-white py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-warning text-dark fw-bold me-2">Match Score: @alert.MatchScore%</span>
+                        <span class="small font-monospace">@alert.MatchReasons</span>
+                    </div>
+                    <small class="text-muted">Detected: @alert.CreatedAtUtc.ToLocalTime().ToString("g")</small>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <!-- LEFT: LOST ITEM DETAILS -->
+                        <div class="col-md-6 border-end">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge-lost">LOST ITEM</span>
+                                <span class="badge bg-light text-dark border">Ref: @alert.LostReportRef</span>
+                            </div>
+                            <h5 class="fw-bold text-danger mb-2">@alert.LostTitle</h5>
+                            <ul class="list-unstyled small mb-3">
+                                <li><strong>Category:</strong> @alert.LostCategory</li>
+                                <li><strong>Location:</strong> @alert.LostLocation</li>
+                                <li><strong>Reporter:</strong> @alert.LostReporterName (ID: @alert.LostReporterStudentId | Phone: @alert.LostReporterPhone)</li>
+                            </ul>
+                            <div class="p-2 bg-light rounded border small mb-3">
+                                <strong>Public Description:</strong><br />
+                                @alert.LostPublicDesc
+                            </div>
+                            <div class="p-3 rounded border border-danger font-monospace small" style="background-color: #FFF5F5;">
+                                <strong class="text-danger"><i class="bi bi-shield-lock"></i> Lost Item Private Secrets:</strong><br />
+                                @(string.IsNullOrWhiteSpace(alert.LostPrivateDetails) ? "None specified" : alert.LostPrivateDetails)
+                            </div>
+                        </div>
+
+                        <!-- RIGHT: FOUND ITEM DETAILS -->
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge-found">FOUND ITEM</span>
+                                <span class="badge bg-light text-dark border">Ref: @alert.FoundReportRef</span>
+                            </div>
+                            <h5 class="fw-bold text-success mb-2">@alert.FoundTitle</h5>
+                            <ul class="list-unstyled small mb-3">
+                                <li><strong>Category:</strong> @alert.FoundCategory</li>
+                                <li><strong>Location:</strong> @alert.FoundLocation</li>
+                                <li><strong>Reporter:</strong> @alert.FoundReporterName (ID: @alert.FoundReporterStudentId | Phone: @alert.FoundReporterPhone)</li>
+                            </ul>
+                            <div class="p-2 bg-light rounded border small mb-3">
+                                <strong>Public Description:</strong><br />
+                                @alert.FoundPublicDesc
+                            </div>
+                            <div class="p-3 rounded border border-success font-monospace small" style="background-color: #F0FFF4;">
+                                <strong class="text-success"><i class="bi bi-shield-lock"></i> Found Item Private Verification:</strong><br />
+                                @(string.IsNullOrWhiteSpace(alert.FoundPrivateDetails) ? "None specified" : alert.FoundPrivateDetails)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ADMIN DECISION BAR -->
+                    <div class="mt-4 pt-3 border-top bg-light p-3 rounded d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle-fill text-primary me-1"></i>
+                            Approving will immediately trigger <strong>mutual notification alerts</strong> to both @alert.LostReporterName and @alert.FoundReporterName to coordinate exchange.
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <!-- Approve Form -->
+                            <form asp-action="ApproveMatch" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="matchId" value="@alert.MatchId" />
+                                <button type="submit" class="btn btn-success fw-bold px-3 py-2 shadow-sm">
+                                    <i class="bi bi-check-circle-fill me-1"></i> Approve Match &amp; Notify Both Members
+                                </button>
+                            </form>
+
+                            <!-- Reject Form -->
+                            <form asp-action="RejectMatch" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="matchId" value="@alert.MatchId" />
+                                <button type="submit" class="btn btn-outline-danger px-3 py-2" onclick="return confirm('Reject this match suggestion?');">
+                                    <i class="bi bi-x-circle me-1"></i> Reject
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-success d-flex align-items-center gap-2 mb-4 shadow-sm">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <div>
+            <strong>All caught up!</strong> There are no pending match alerts awaiting administrative cross-check.
+        </div>
+    </div>
+}
+
+<!-- HISTORICAL MATCH RECORDS TABLE -->
+<div class="card shadow-sm border-0 bg-white">
+    <div class="card-header bg-white py-3 border-bottom">
+        <h5 class="fw-bold mb-0" style="color: var(--primary-navy);">Match Evaluation History</h5>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.Any())
+        {
+            <div class="p-4 text-center text-muted">No match records created yet.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Lost Item Ref</th>
+                            <th>Found Item Ref</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            <th>Evaluated At</th>
+                            <th>Admin Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge bg-light text-danger border">@m.LostItem?.ReportReference</span>
+                                    <div class="small fw-semibold">@m.LostItem?.Title</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-success border">@m.FoundItem?.ReportReference</span>
+                                    <div class="small fw-semibold">@m.FoundItem?.Title</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">@m.MatchScore%</span>
+                                </td>
+                                <td>
+                                    @if (m.Status == CampusLostFound.Domain.Enums.MatchStatus.Approved)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Approved</span>
+                                    }
+                                    else if (m.Status == CampusLostFound.Domain.Enums.MatchStatus.Rejected)
+                                    {
+                                        <span class="badge bg-secondary"><i class="bi bi-x-circle me-1"></i> Rejected</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i> Pending Review</span>
+                                    }
+                                </td>
+                                <td><small class="text-muted">@m.CreatedAtUtc.ToLocalTime().ToString("g")</small></td>
+                                <td><small class="text-secondary">@(m.AdminNotes ?? "—")</small></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

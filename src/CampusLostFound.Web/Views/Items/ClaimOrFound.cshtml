@@ -1,0 +1,151 @@
+@model CampusLostFound.Application.DTOs.ClaimOrFoundDto
+@{
+    var isFound = Model.ActionType == "FoundIt";
+    ViewData["Title"] = isFound ? "I Found This Item" : "Claim Ownership (I Lost It)";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <a asp-action="Details" asp-route-id="@Model.TargetItemId" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Back to Item Details
+            </a>
+            <span class="badge @(isFound ? "bg-success" : "bg-danger") px-3 py-2 fs-6">
+                @(isFound ? "FOUND RECOVERY REPORT" : "OWNERSHIP CLAIM REPORT")
+            </span>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <!-- Header -->
+            <div class="card-header bg-white py-3 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge @(isFound ? "bg-success" : "bg-danger") p-3 fs-4">
+                        <i class="bi @(isFound ? "bi-box-seam-fill" : "bi-shield-check")"></i>
+                    </span>
+                    <div>
+                        <h4 class="fw-bold mb-1" style="color: var(--primary-navy);">
+                            @(isFound ? "I Found This Item!" : "This is Mine! (Claim Ownership)")
+                        </h4>
+                        <small class="text-muted">
+                            @(isFound 
+                                ? $"Submitting a verified found report for Lost Item #{Model.TargetReportRef}" 
+                                : $"Submitting ownership proof for Found Item #{Model.TargetReportRef}")
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <!-- Target Item Summary Banner -->
+                <div class="alert alert-light border shadow-sm p-3 mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+                        <span class="fw-bold text-dark fs-6">
+                            <i class="bi bi-tag-fill me-1 text-secondary"></i> Target Record: @Model.TargetTitle
+                        </span>
+                        <span class="badge bg-secondary">@Model.TargetReportRef</span>
+                    </div>
+                    <div class="small text-muted">
+                        Category: <strong>@Model.TargetCategory</strong> &bull; Reported Location: <strong>@Model.Location</strong>
+                    </div>
+                </div>
+
+                <form asp-action="ClaimOrFound" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="TargetItemId" />
+                    <input type="hidden" asp-for="TargetReportRef" />
+                    <input type="hidden" asp-for="TargetTitle" />
+                    <input type="hidden" asp-for="TargetCategory" />
+                    <input type="hidden" asp-for="TargetReportType" />
+                    <input type="hidden" asp-for="ActionType" />
+
+                    <div asp-validation-summary="All" class="alert alert-danger" style="display: @(ViewData.ModelState.IsValid ? "none" : "block")"></div>
+
+                    <!-- Location -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary">
+                            @(isFound ? "Where did you find this item on campus?" : "Where did you last have / lose this item?") <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Location" class="form-control" placeholder="e.g. Central Library Ground Floor, Block 38 Lab 304, Uni-Mall Food Court" required />
+                    </div>
+
+                    <!-- Date & Time -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary">
+                            @(isFound ? "Date & Time Found" : "Approximate Date & Time Lost") <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="ApproximateDate" type="datetime-local" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+                    </div>
+
+                    <!-- Public Description -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary">
+                            @(isFound ? "Public Condition / Handover Notes" : "Public Description & Circumstances") <span class="text-danger">*</span>
+                        </label>
+                        <textarea asp-for="Description" rows="2" class="form-control" placeholder="@(isFound ? "e.g. Found on table near water dispenser. Safely handed over to Block Reception Desk..." : "e.g. Left behind during evening workshop...")" required></textarea>
+                    </div>
+
+                    <!-- CONFIDENTIAL PRIVATE SECTION -->
+                    <div class="confidential-card mb-4">
+                        <div class="confidential-header">
+                            <i class="bi bi-shield-lock-fill"></i>
+                            <span>CONFIDENTIAL: PRIVATE OWNERSHIP VERIFICATION (Admin Cross-Check) <span class="text-danger">*</span></span>
+                        </div>
+                        <div class="confidential-body">
+                            <p class="small text-muted mb-2">
+                                @(isFound 
+                                    ? "Describe private markings, serial numbers, or internal characteristics you noticed on the found item. Admin uses this to cross-check against the owner's secrets."
+                                    : "Describe secret characteristics only the true owner would know: exact cash breakdown, wallpaper, serial numbers, password hints, internal markings or contents.")
+                            </p>
+                            <textarea asp-for="PrivateDetails" rows="3" class="form-control border-warning font-monospace" placeholder="e.g. Serial Number: 5CD12349XZ, engraved initials, cash breakdown (2x 500), specific stickers..." required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- PHOTO UPLOAD: MANDATORY FOR FOUND, OPTIONAL FOR LOST -->
+                    <div class="mb-4 p-3 bg-light rounded border">
+                        <label class="form-label fw-bold text-secondary d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="bi bi-camera-fill me-1"></i> Item Photograph
+                                @if (isFound)
+                                {
+                                    <span class="badge bg-danger ms-2">MANDATORY FOR FOUND ITEMS</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary ms-2">OPTIONAL FOR LOST ITEMS</span>
+                                }
+                            </span>
+                        </label>
+                        <input type="file" name="photo" class="form-control" accept="image/*" @(isFound ? "required" : "") />
+                        <small class="text-muted d-block mt-1">
+                            @(isFound 
+                                ? "University policy requires a mandatory photograph of recovered items to verify physical custody."
+                                : "Optional: Attach an old photo or purchase invoice if available to speed up verification.")
+                        </small>
+                    </div>
+
+                    <!-- IDENTITY PRIVACY TOGGLE -->
+                    <div class="form-check p-3 rounded bg-light border mb-4">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" asp-for="HideIdentity" id="hideIdentityCheck">
+                        <label class="form-check-label fw-bold text-primary" for="hideIdentityCheck">
+                            <i class="bi bi-eye-slash-fill me-1"></i> Hide my identity on public listings (Anonymous Mode)
+                        </label>
+                        <div class="small text-muted ms-4">
+                            Your name and phone number will not be displayed on public boards. Only campus security administrators will mediate the handover.
+                        </div>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn @(isFound ? "btn-success" : "btn-primary-custom") px-4 py-2 fw-bold">
+                            <i class="bi bi-check2-circle me-1"></i>
+                            @(isFound ? "Submit Found Report & Alert Admin" : "Submit Claim Verification & Alert Admin")
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.TargetItemId" class="btn btn-outline-secondary px-4 py-2">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

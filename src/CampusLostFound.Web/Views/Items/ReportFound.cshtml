@@ -1,0 +1,135 @@
+@model CampusLostFound.Application.DTOs.CreateItemDto
+@{
+    ViewData["Title"] = "Report Found Item";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-success p-2"><i class="bi bi-box-seam-fill fs-5"></i></span>
+                    <div>
+                        <h4 class="fw-bold mb-0" style="color: var(--primary-navy);">Report a Found Item on Campus</h4>
+                        <small class="text-muted">Register a recovered item to help return it to its rightful university owner</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="ReportFound" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <!-- PUBLIC SECTION -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center gap-2 border-bottom pb-2 mb-3">
+                            <span class="badge bg-secondary">SECTION 1</span>
+                            <h6 class="fw-bold mb-0 text-secondary">PUBLIC SECTION (Visible on Common Campus Board)</h6>
+                        </div>
+
+                        <div class="row g-3">
+                            <!-- Item Title -->
+                            <div class="col-12">
+                                <label class="form-label fw-bold text-secondary">Item Title <span class="text-danger">*</span></label>
+                                <input asp-for="Title" class="form-control" placeholder="e.g. Black Leather Men's Wallet found near Central Library" required />
+                                <small class="text-muted">Use general terminology so the public can recognize the broad item category.</small>
+                            </div>
+
+                            <!-- Category -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Category <span class="text-danger">*</span></label>
+                                <select asp-for="Category" class="form-select" asp-items="Html.GetEnumSelectList<CampusLostFound.Domain.Enums.ItemCategory>()" required>
+                                    <option value="">-- Select Category --</option>
+                                </select>
+                            </div>
+
+                            <!-- Brand -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Brand / Manufacturer</label>
+                                <input asp-for="Brand" class="form-control" placeholder="e.g. Wildhorn, HP, Fastrack" />
+                            </div>
+
+                            <!-- Colour -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Primary Colour</label>
+                                <input asp-for="Colour" class="form-control" placeholder="e.g. Dark Brown, Silver" />
+                            </div>
+
+                            <!-- Date & Time Found -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Date &amp; Time Found <span class="text-danger">*</span></label>
+                                <input asp-for="ApproximateDate" type="datetime-local" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+                            </div>
+
+                            <!-- Location Found -->
+                            <div class="col-12">
+                                <label class="form-label fw-bold text-secondary">Location Found on Campus <span class="text-danger">*</span></label>
+                                <input asp-for="Location" class="form-control" placeholder="e.g. Central Library -> Ground Floor Discussion Room 2 / Handed to Security Desk" required />
+                            </div>
+
+                            <!-- Public Description -->
+                            <div class="col-12">
+                                <label class="form-label fw-bold text-secondary">Public Safe Description <span class="text-danger">*</span></label>
+                                <textarea asp-for="PublicDescription" rows="2" class="form-control" placeholder="General exterior description safe for public display (e.g. Brown bi-fold leather wallet found on study table)..." required></textarea>
+                            </div>
+
+                            <!-- Photo Upload (MANDATORY FOR FOUND ITEMS) -->
+                            <div class="col-12">
+                                <label class="form-label fw-bold text-secondary">
+                                    Found Item Photograph <span class="badge bg-danger ms-2">MANDATORY</span> <span class="text-danger">*</span>
+                                </label>
+                                <input type="file" name="photo" class="form-control" accept="image/*" required />
+                                <small class="text-muted">A clear photograph of the recovered item is required by campus security policy to confirm custody.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CRITICAL: CONFIDENTIAL PRIVATE SECTION -->
+                    <div class="confidential-card mb-4">
+                        <div class="confidential-header">
+                            <i class="bi bi-shield-lock-fill fs-5"></i>
+                            <span class="fs-6">SECTION 2: CONFIDENTIAL PRIVATE OWNERSHIP VERIFICATION DETAILS</span>
+                        </div>
+                        <div class="confidential-body">
+                            <p class="fw-bold text-danger mb-2">
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i> WARNING: These hidden facts will NEVER appear on the public board.
+                            </p>
+                            <p class="small text-muted mb-3">
+                                They are stored securely for Administrator review only. The true owner must specify these exact details to claim the item.
+                            </p>
+
+                            <div class="mb-2">
+                                <label class="form-label fw-bold text-dark">
+                                    Private Balance / Internal Details <span class="text-danger">*</span>
+                                </label>
+                                <textarea asp-for="PrivateDetails" rows="3" class="form-control border-warning font-monospace" placeholder="e.g. Exact cash breakdown (2x 500, 4x 100), Metro card ID, internal serial numbers, specific stickers or lock screen hint..." required></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- IDENTITY PRIVACY TOGGLE -->
+                    <div class="form-check p-3 rounded bg-light border mb-4">
+                        <input class="form-check-input ms-0 me-2" type="checkbox" asp-for="HideIdentity" id="hideIdentityCheck">
+                        <label class="form-check-label fw-bold text-primary" for="hideIdentityCheck">
+                            <i class="bi bi-eye-slash-fill me-1"></i> Hide my identity on public listings (Finder Anonymity)
+                        </label>
+                        <div class="small text-muted ms-4">
+                            If checked, your name and phone number will not be visible on the public page. The admin desk will coordinate handover.
+                        </div>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div class="pt-2">
+                        <button type="submit" class="btn btn-secondary-custom px-4 py-2 me-2">
+                            <i class="bi bi-box-arrow-in-down me-1"></i> Submit Found Item Report
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4 py-2">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

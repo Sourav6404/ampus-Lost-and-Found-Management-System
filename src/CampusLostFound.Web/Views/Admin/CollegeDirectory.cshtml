@@ -1,0 +1,71 @@
+@model List<CampusLostFound.Domain.Entities.CollegeStudentDirectory>
+@{
+    ViewData["Title"] = "College Student Database Registry (Admin Only)";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Admin Dashboard
+            </a>
+            <span class="badge bg-danger">ADMIN ONLY</span>
+        </div>
+        <h2 class="fw-bold mb-1" style="color: var(--primary-navy);">
+            <i class="bi bi-mortarboard-fill me-2 text-warning"></i> College Student Database Directory
+        </h2>
+        <p class="text-muted small mb-0">
+            Official institutional registry. Every user account creation is cross-checked strictly against this table (8-Digit numeric ID, Name, Father's Name, Phone Number).
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="badge bg-primary fs-6 px-3 py-2">
+            @Model.Count Total Enrolled Records
+        </span>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 bg-white">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark" style="background-color: var(--primary-navy);">
+                    <tr>
+                        <th>College ID (Strict 8 Digits)</th>
+                        <th>Student Full Name</th>
+                        <th>Father's Name</th>
+                        <th>Phone Number</th>
+                        <th>School / Department</th>
+                        <th>Registration Status</th>
+                        <th>Enrolled On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="badge bg-light text-dark border fs-6 font-monospace">@s.StudentId</span>
+                            </td>
+                            <td class="fw-bold text-dark">@s.FullName</td>
+                            <td class="text-secondary">@s.FatherName</td>
+                            <td class="text-secondary font-monospace">@s.PhoneNumber</td>
+                            <td><small class="badge bg-light text-secondary border">@s.Department</small></td>
+                            <td>
+                                @if (s.IsRegistered)
+                                {
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Account Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i> Pending User Signup</span>
+                                }
+                            </td>
+                            <td><small class="text-muted">@s.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy")</small></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
